@@ -1,3 +1,23 @@
+$json = '{
+    "query": "Raspberry Pi",
+    "status": "success",
+    "results": [
+        {
+            "title": "Raspberry---Pi",
+            "url": "https://example.com",
+            "summary": "A small computer"
+        }
+    ]
+}'
+
+$data = $json | ConvertFrom-Json
+$data.query
+foreach ($result in $data.results) {
+    Write-Host $result.title
+    Write-Host $result.url
+}
+
+
 $appName = "VASU SHELL CLIENT"
 $creator = "Vasudev"
 $version = "0.1.0"

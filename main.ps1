@@ -1,23 +1,3 @@
-$json = '{
-    "query": "Raspberry Pi",
-    "status": "success",
-    "results": [
-        {
-            "title": "Raspberry---Pi",
-            "url": "https://example.com",
-            "summary": "A small computer"
-        }
-    ]
-}'
-
-$data = $json | ConvertFrom-Json
-$data.query
-foreach ($result in $data.results) {
-    Write-Host $result.title
-    Write-Host $result.url
-}
-
-
 $appName = "VASU SHELL CLIENT"
 $creator = "Vasudev"
 $version = "0.1.0"
@@ -33,8 +13,14 @@ function Show-Banner {
     Write-Host "Welcome to Vasu Shell Client"
 }
 
-function Process-Search($Query) {
-    Write-Host "You Searched for $Query"
+function Invoke-Search($Query) {
+    Write-Host "Searching the web for: $Query"
+    $encodedQuery = [uri]::EscapeDataString($Query)
+
+
+    $apiEndpoint = "https://vasu-shell.vercel.app/search"
+    $url = "${apiEndpoint}?q=$encodedQuery"
+    Write-Host $url
 }
 
 Show-Banner
@@ -50,6 +36,6 @@ while ($true){
         break
     }
     else {
-        Process-Search($search)
+        Invoke-Search $search
     }
 }

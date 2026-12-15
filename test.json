@@ -1,0 +1,23 @@
+{
+    "query": "example",
+    "status": "success",
+    "results": [
+        {
+            "title": "example",
+            "url": "https://example.com",
+            "summary": "A small example"
+        },
+
+        {
+            "title": "example word",
+            "url": "https://example.com/word",
+            "summary": "A word which means example"
+        },
+
+        {
+            "title": "example india",
+            "url": "https://example.in",
+            "summary": "A small example"
+        }
+    ]
+}

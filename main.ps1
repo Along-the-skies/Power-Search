@@ -18,9 +18,13 @@ function Invoke-Search($Query) {
     $encodedQuery = [uri]::EscapeDataString($Query)
 
 
-    $apiEndpoint = "https://vasu-shell.vercel.app/search"
+    $apiEndpoint = "http://127.0.0.1:8000/search"
     $url = "${apiEndpoint}?q=$encodedQuery"
-    Write-Host $url
+    $response = Invoke-RestMethod -Uri $url -Method Get
+
+    Write-Host $response.query
+    Write-Host $response.status
+    Write-Host $response.results
 }
 
 Show-Banner

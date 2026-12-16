@@ -13,18 +13,60 @@ function Show-Banner {
     Write-Host "Welcome to Vasu Shell Client"
 }
 
-function Invoke-Search($Query) {
-    Write-Host "Searching the web for: $Query"
-    $encodedQuery = [uri]::EscapeDataString($Query)
 
+function Invoke-Search($Query) {
+    $encodedQuery = [uri]::EscapeDataString($Query)
+    $client = [System.Net.Http.HttpClient]::new()
 
     $apiEndpoint = "http://127.0.0.1:8000/search"
     $url = "${apiEndpoint}?q=$encodedQuery"
-    $response = Invoke-RestMethod -Uri $url -Method Get
 
-    Write-Host $response.query
-    Write-Host $response.status
-    Write-Host $response.results
+    try{
+        $requestTask = $client.GetAsync($url)
+        
+        $frames = @(".","..","...")
+        $frameIndex = 0
+
+        while (-not $requestTask.IsCompleted) {
+            Write-Host "`rSearching$($frames[$frameIndex])   " -NoNewline
+            Start-Sleep -Milliseconds 300
+            $frameIndex = ($frameIndex + 1) % $frames.Count
+        }
+
+        Write-Host "`r                    `r" -NoNewline
+
+        $httpResponse = $requestTask.GetAwaiter().GetResult()
+        $null = $httpResponse.EnsureSuccessStatusCode()
+
+        $responseJson = $httpResponse.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+
+        $response = $responseJson | ConvertFrom-Json
+
+        Show-Results $response.results
+    }
+    catch {
+        Write-Host "Search request failed: $($_.Exception.Message)"
+    }
+    finally {
+        $client.Dispose()
+    }
+}
+
+function Show-Results($Results) {
+    $counter = 1
+    if ($Results.Count -eq 0){
+        Write-Host "No Results found."
+        return
+    } 
+    foreach ($result in $Results) {
+        Write-Host "[$counter] $($result.title)"
+        Write-Host $result.url
+        Write-Host ""
+        Write-Host $result.summary
+        Write-Host "------------------------------------------------------"
+        $counter += 1
+    
+    }
 }
 
 Show-Banner

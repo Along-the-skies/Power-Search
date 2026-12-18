@@ -54,11 +54,19 @@ function Invoke-Search($Query) {
 
 function Show-Results($Results) {
     $counter = 1
+    $seenUrls = @()
     if ($Results.Count -eq 0){
         Write-Host "No Results found."
         return
     } 
     foreach ($result in $Results) {
+        
+
+        if ($result.url -in $seenUrls) {
+            continue
+        }
+        $seenUrls += $result.url
+
         Write-Host "[$counter] $($result.title)"
         Write-Host $result.url
         Write-Host ""

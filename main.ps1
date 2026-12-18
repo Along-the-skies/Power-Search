@@ -70,7 +70,11 @@ function Show-Results($Results) {
         Write-Host "[$counter] $($result.title)"
         Write-Host $result.url
         Write-Host ""
-        Write-Host $result.summary
+        $summary = $result.summary
+        if ($summary.Length -gt 300) {
+            $summary = $summary.Substring(0,300) + "..."
+        }
+        Write-Host $summary
         Write-Host "------------------------------------------------------"
         $counter += 1
     

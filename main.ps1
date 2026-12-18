@@ -61,11 +61,11 @@ function Show-Results($Results) {
     } 
     foreach ($result in $Results) {
         
-
-        if ($result.url -in $seenUrls) {
+        $normalizedUrl = $result.url.TrimEnd("/")
+        if ($normalizedUrl -in $seenUrls) {
             continue
         }
-        $seenUrls += $result.url
+        $seenUrls += $normalizedUrl
 
         Write-Host "[$counter] $($result.title)"
         Write-Host $result.url

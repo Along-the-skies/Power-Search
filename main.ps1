@@ -18,7 +18,7 @@ function Invoke-Search($Query) {
     $encodedQuery = [uri]::EscapeDataString($Query)
     $client = [System.Net.Http.HttpClient]::new()
 
-    $apiEndpoint = "https://YOUR-VERCEL-DOMAIN.vercel.app/search"
+    $apiEndpoint = "https://vasu-power-search.vercel.app/search"
     $url = "${apiEndpoint}?q=$encodedQuery"
 
     try{

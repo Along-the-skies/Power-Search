@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from decouple import config
 from tavily import TavilyClient
 import json
@@ -7,7 +7,9 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 EASTER_EGGS_FILE = BASE_DIR / "easter_eggs.json"
 
-TAVILY_API_KEY = config("TAVILY_API_KEY")
+TAVILY_API_KEY = config("TAVILY_API_KEY",default="")
+if not TAVILY_API_KEY:
+    raise RuntimeError("TAVILY API KEY IS MISSING . GO CHECK .env in root")
 #print("Tavily API Key loaded:", bool(TAVILY_API_KEY))
 app = FastAPI()
 Tavily_client = TavilyClient(api_key=TAVILY_API_KEY)
@@ -31,8 +33,13 @@ def health():
     return {"status" : "online"}
 
 @app.get("/search")
-def search(q):
-    search_data = Tavily_client.search(query=q)
+def search(q: str):
+    if not q.strip():
+        raise HTTPException(status_code=400,detail="Search Query cannot be Empty")
+    try:
+        search_data = Tavily_client.search(query=q)
+    except Exception as e:
+        raise HTTPException(status_code=502,detail=f"Search Provider Error: {str(e)}")
     easter_egg = find_easter_egg(q)
     results = []
     if easter_egg:

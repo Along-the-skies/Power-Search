@@ -55,6 +55,8 @@ function Invoke-Search($Query) {
 function Show-Results($Results) {
     $counter = 1
     $seenUrls = @()
+    $displayResults = @()
+
     if ($Results.Count -eq 0){
         Write-Host "No Results found."
         return
@@ -66,6 +68,7 @@ function Show-Results($Results) {
             continue
         }
         $seenUrls += $normalizedUrl
+        $displayResults += $result
 
         Write-Host "[$counter] $($result.title)"
         Write-Host $result.url
@@ -79,11 +82,40 @@ function Show-Results($Results) {
         $counter += 1
     
     }
+
+    if ($displayResults.Count -eq 0) {
+        Write-Host "No unique results found."
+        return
+    }
+    $selection = Read-Host "Enter Result Number to open (0 to skip)"
+
+    [int]$selectedNumber = 0
+    $isValid = [int]::TryParse($selection,[ref]$selectedNumber)
+    if (-not $isValid) {
+        Write-Host "Invalid input. Please enter a number."
+        return
+    }
+
+    if ($selectedNumber -lt 0 -or $selectedNumber -gt $displayResults.Count) {
+        Write-Host "Result number out of range."
+        return
+    }
+
+    if ($selectedNumber -eq 0) {
+        Write-Host "Returning to Search ..."
+        return
+    }
+
+    $selectedResult = $displayResults[$selectedNumber - 1]
+    Write-Host "Opening: $($selectedResult.title)"
+    Start-Process $selectedResult.url
 }
 
 Show-Banner
 
 while ($true){
+    Write-Host "================================================="
+    Write-Host ""
     $search = Read-Host "What do you want to search?"
     $search = $search.Trim()
     if ($search -eq ""){
